@@ -3,6 +3,7 @@ import Media from './Media';
 import Reveal from './Reveal';
 import Heading from './Heading';
 import Scramble from './Scramble';
+import Upcoming from './Upcoming';
 import { FEATURED, PROJECTS, HEADING_MEDIA } from '../content';
 
 const live = (links) => links.filter((l) => l.href && l.href !== '#');
@@ -87,6 +88,17 @@ function Row({ p, i, open, onToggle }) {
           <div>
             <p className="row__summary">{p.summary}</p>
             <p className="stack mono">{p.stack.join(' · ')}</p>
+            {p.links?.some((l) => l.href !== '#') && (
+              <p className="feature__links row__links">
+                {p.links
+                  .filter((l) => l.href !== '#')
+                  .map((l) => (
+                    <a key={l.label} href={l.href} target="_blank" rel="noreferrer">
+                      {l.label} ↗
+                    </a>
+                  ))}
+              </p>
+            )}
           </div>
           {p.media && <Media item={p.media} className="media--wide" />}
         </div>
@@ -103,9 +115,10 @@ export default function Work() {
       <div className="wrap">
         <Heading text="Work" className="big-head--inline">
           <Media item={HEADING_MEDIA.work} className="media--pill" />
-          <sup className="big-head__count">({PROJECTS.length + 1})</sup>
+          <sup className="big-head__count">({PROJECTS.length + 2})</sup>
         </Heading>
         <Featured />
+        <Upcoming />
 
         <h3 className="work__more">
           <span className="tag tag--ink">Other things I've made</span>

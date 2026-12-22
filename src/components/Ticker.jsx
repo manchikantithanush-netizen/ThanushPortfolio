@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { scrollState } from '../context/SmoothScroll';
 import { useTier, IS_PHONE } from '../device';
 
-const ITEMS = ['Kotlin', 'Android', 'Unity', 'C#', 'Arduino', 'C++', 'React', 'JavaScript', 'Soldering', 'Git'];
+const ITEMS = ['Flutter', 'Swift', 'Unity', 'C#', 'ESP32', 'Arduino', 'React', 'TypeScript', 'Firebase', 'Cybersecurity'];
 
 /**
  * A tilted strip of tools. It drifts on its own, runs faster and skews in

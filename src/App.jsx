@@ -10,6 +10,7 @@ import Contact from './components/Contact';
 import Cinema from './components/Cinema';
 import Start from './components/Start';
 import Soundtrack from './components/Soundtrack';
+import ScrollProgress from './components/ScrollProgress';
 import { useTier, watchFrameRate } from './device';
 import { sfx, primeOnFirstGesture } from './sound';
 
@@ -67,6 +68,7 @@ export default function App() {
       {showIntro && <Intro onDone={() => setStage('site')} />}
       <Soundtrack active={onSite} />
       {tier !== 'lite' && <Cinema />}
+      <ScrollProgress />
       <Nav />
       <main>
         <Hero ready={onSite} />

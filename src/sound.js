@@ -211,6 +211,15 @@ export const sfx = {
     arp([N(24), N(19), N(15), N(12), N(7), N(3), N(0)], 0.05, { vol: 0.12 });
     noise(1.0, { vol: 0.18, freq: 5000, to: 400, q: 0.7, delay: 0.05 });
   },
+  // "data corrupted": a falling noise smear, garbled blips, a low error buzz
+  corrupt: () => {
+    noise(0.3, { vol: 0.28, freq: 3200, to: 260, q: 2.5 });
+    for (let i = 0; i < 6; i += 1) {
+      tone(N(24 - i * 4 + rnd([0, 1, 6])), 0.035, { delay: 0.03 + i * 0.045, vol: 0.16, detune: rnd([-40, 0, 40]) });
+    }
+    tone(N(-14), 0.32, { delay: 0.3, vol: 0.22, to: N(-22) });
+    tone(N(-13), 0.32, { delay: 0.3, vol: 0.12, to: N(-21), detune: 25 });
+  },
   reveal: () => arp([N(0), N(7), N(12), N(19)], 0.09, { type: 'triangle', vol: 0.25, len: 0.45 }),
 };
 

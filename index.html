@@ -5,11 +5,19 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#05050b" />
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]').content = '#f1ece1';
+        }
+      } catch (e) {}
+    </script>
 
     <title>Thanush Manchikanti — Developer & Builder</title>
     <meta
       name="description"
-      content="Thanush Manchikanti — 16-year-old developer from India building Android apps, games, websites, and Arduino hardware. Maker of Synthese, a camera-based fitness app."
+      content="Thanush Manchikanti — 16-year-old developer in Dubai building apps, games, websites and hardware. Maker of Synthese, an all-in-one app for young athletes on Google Play."
     />
     <meta name="author" content="Thanush Manchikanti" />
 
@@ -20,7 +28,7 @@
     <meta property="og:title" content="Thanush Manchikanti — Developer & Builder" />
     <meta
       property="og:description"
-      content="16-year-old developer from India building apps, games, websites, and hardware. Maker of Synthese."
+      content="16-year-old developer in Dubai building apps, games, websites and hardware. Maker of Synthese."
     />
 
     <!-- Fonts: Archivo (display + body, variable width), Martian Mono (labels) -->

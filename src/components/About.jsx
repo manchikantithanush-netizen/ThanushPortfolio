@@ -2,7 +2,7 @@ import Media from './Media';
 import Reveal from './Reveal';
 import Heading from './Heading';
 import Scramble from './Scramble';
-import { TOOLS, OFFLINE, FACTS, HEADING_MEDIA } from '../content';
+import { TOOLS, ROLES, CERTIFICATES, OFFLINE, FACTS, HEADING_MEDIA } from '../content';
 
 export default function About() {
   return (
@@ -24,13 +24,13 @@ export default function About() {
         <div className="about__grid">
           <div className="about__text">
             <Reveal as="p" className="about__big">
-              I started out taking things apart to see how they worked. Now I mostly build
-              software, and some of it ends up attached to wires and sensors.
+              I build apps, games and websites, and hardware with Arduino and ESP32 boards.
+              Right now I’m focused on AI and cybersecurity.
             </Reveal>
             <Reveal as="p" delay={0.15}>
-              I learn whatever a project needs: Kotlin for Synthese, C++ for the Arduino
-              work, C# for games, React for this site. I'm looking for internships and
-              people to build things with.
+              I learn whatever a project needs: Flutter for Synthese, Swift for ClarifyThis,
+              C# for LOOP392, C++ for the ESP32 work, React for this site. I’m in Grade 11
+              in Dubai, and I’m always up for building something with other people.
             </Reveal>
           </div>
 
@@ -44,6 +44,34 @@ export default function About() {
                   <div key={area}>
                     <dt>{area}</dt>
                     <dd>{list}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            <div>
+              <h3 className="label">
+                <span className="tag tag--line">Roles</span>
+              </h3>
+              <dl className="tools tools--wide">
+                {ROLES.map(([role, where]) => (
+                  <div key={role}>
+                    <dt>{role}</dt>
+                    <dd>{where}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            <div>
+              <h3 className="label">
+                <span className="tag tag--line">Certificates</span>
+              </h3>
+              <dl className="tools">
+                {CERTIFICATES.map(([issuer, names]) => (
+                  <div key={issuer}>
+                    <dt>{issuer}</dt>
+                    <dd>{names}</dd>
                   </div>
                 ))}
               </dl>

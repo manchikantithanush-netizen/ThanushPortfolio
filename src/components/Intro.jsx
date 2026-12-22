@@ -948,7 +948,7 @@ export default function Intro({ onDone }) {
   }, []);
 
   return (
-    <div className="intro" ref={rootRef} data-lenis-prevent role="presentation">
+    <div className="intro" ref={rootRef} data-theme="dark" data-lenis-prevent role="presentation">
       <canvas ref={viewRef} className="intro__view" aria-hidden="true" />
       <canvas ref={aRef} className="intro__half" aria-hidden="true" />
       <canvas ref={bRef} className="intro__half" aria-hidden="true" />

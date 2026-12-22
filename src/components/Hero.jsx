@@ -7,6 +7,7 @@ import Scramble from './Scramble';
 import { useSmoothScroll } from '../context/SmoothScroll';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { useTier, IS_PHONE } from '../device';
+import { useTheme } from '../theme';
 
 /**
  * The fracture the intro's arrow left behind, recomputed with the same
@@ -37,6 +38,8 @@ function useScarLine() {
 export default function Hero({ ready = true }) {
   const { scrollTo } = useSmoothScroll();
   const tier = useTier();
+  const theme = useTheme();
+  const light = theme === 'light';
   const reduced = usePrefersReducedMotion() || tier === 'lite';
   const ref = useRef(null);
   const scar = useScarLine();
@@ -60,9 +63,10 @@ export default function Hero({ ready = true }) {
                 bulgeStrength={80}
                 glowRadius={260}
                 cursorRadius={480}
-                gradientFrom="rgba(233, 201, 143, 0.55)"
-                gradientTo="rgba(108, 108, 255, 0.35)"
-                glowColor="rgba(233, 201, 143, 0.16)"
+                key={theme}
+                gradientFrom={light ? 'rgba(138, 89, 12, 0.6)' : 'rgba(233, 201, 143, 0.55)'}
+                gradientTo={light ? 'rgba(47, 47, 212, 0.4)' : 'rgba(108, 108, 255, 0.35)'}
+                glowColor={light ? 'rgba(138, 89, 12, 0.12)' : 'rgba(233, 201, 143, 0.16)'}
                 autoWander={tier === 'touch'}
               />
             </InViewGate>
@@ -78,8 +82,8 @@ export default function Hero({ ready = true }) {
 
       <div className="hero__inner wrap">
         <motion.div className="hero__top" style={{ opacity: fade }}>
-          <span className="tag">Developer / India</span>
-          <span className="tag tag--ghost">Android · Games · Web · Hardware</span>
+          <span className="tag">Developer / Dubai</span>
+          <span className="tag tag--ghost">Apps · Games · Web · Hardware</span>
         </motion.div>
 
         <h1 className="hero__name" aria-label="Thanush Manchikanti">
@@ -97,12 +101,12 @@ export default function Hero({ ready = true }) {
           </button>
 
           <p className="hero__lead">
-            I'm 16 and I make Android apps, games, websites and things with Arduino. In 11th
-            grade, based in India.
+            I'm 16 and I make apps, games, websites and things with Arduino and ESP32. In
+            Grade 11, based in Dubai.
           </p>
 
           <button className="hero__now tag tag--btn" onClick={() => scrollTo('#work')}>
-            Now building <strong>Synthese</strong> <span className="tag__chip">▸</span>
+            Featured: <strong>Synthese</strong> <span className="tag__chip">▸</span>
           </button>
         </motion.div>
       </div>

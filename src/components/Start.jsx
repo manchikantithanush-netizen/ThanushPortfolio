@@ -32,7 +32,7 @@ export default function Start({ onStart }) {
   }, []);
 
   return (
-    <div className={`start ${leaving ? 'is-leaving' : ''}`} data-lenis-prevent>
+    <div className={`start ${leaving ? 'is-leaving' : ''}`} data-theme="dark" data-lenis-prevent>
       <div className="start__field" aria-hidden="true">
         <GlyphField
           colors={['#14131f', '#2c2c66', '#e9c98f', '#f3eee3']}

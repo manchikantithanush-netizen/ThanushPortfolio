@@ -2,20 +2,47 @@ import { useEffect, useRef } from 'react';
 import { scrollState } from '../context/SmoothScroll';
 import { sfx, flightSound } from '../sound';
 import { IS_PHONE } from '../device';
+import { getTheme } from '../theme';
 
 /*
  * The site's "camera" layer, one fixed canvas plus a few DOM bits:
  *   - glyph dust drifting at different depths, pushed by scrolling
  *   - between scenes the intro's arrow crosses the screen, scrubbed by the
  *     scroll position (scroll back and it rewinds), shedding an ASCII trail
- *   - letterbox bars that ease in while scrolling fast
  *   - a timecode with the current scene
  */
 
 const DUST = '<>/\\{}[]=+*#01;:'.split('');
 const TRAIL = '<>/\\{}[]=+*#01$&?!;:ABCDEFXZ'.split('');
-const DUST_COLORS = ['236,230,216', '233,201,143', '233,201,143', '108,108,255'];
-const TRAIL_COLORS = ['#e9c98f', '#e9c98f', '#f3eee3', '#ff6a2b', '#8e8cff'];
+// Colours per theme. Dust and trail store an index, so a theme switch
+// recolours everything already on screen.
+const PALETTE = {
+  dark: {
+    dust: ['236,230,216', '233,201,143', '233,201,143', '108,108,255'],
+    dustAlpha: 1,
+    trail: ['#e9c98f', '#e9c98f', '#f3eee3', '#ff6a2b', '#8e8cff'],
+    head: '#fff6e6',
+    shaft: '#ece6d8',
+    fletch: '#e9c98f',
+    red: '#ff3b3b',
+    blue: '#4a4aff',
+    blend: 'lighter',
+    glow: 'rgba(233, 201, 143, 0.8)',
+  },
+  light: {
+    dust: ['21,20,29', '138,89,12', '138,89,12', '47,47,212'],
+    dustAlpha: 0.7,
+    trail: ['#8a590c', '#8a590c', '#15141d', '#b83d0c', '#2f2fd4'],
+    head: '#15141d',
+    shaft: '#2a2836',
+    fletch: '#8a590c',
+    red: '#e0242a',
+    blue: '#2a2ae0',
+    blend: 'multiply',
+    glow: 'rgba(138, 89, 12, 0.3)',
+  },
+};
+let P = PALETTE.dark;
 const SCENES = [
   ['#top', 'Opening'],
   ['#work', 'Work'],
@@ -27,8 +54,6 @@ const pad = (n) => String(n).padStart(2, '0');
 
 export default function Cinema() {
   const canvasRef = useRef(null);
-  const topRef = useRef(null);
-  const botRef = useRef(null);
   const hudRef = useRef(null);
   const sceneRef = useRef(null);
   const tcRef = useRef(null);
@@ -74,7 +99,7 @@ export default function Cinema() {
         vx: 0,
         vy: 0,
         ch: pick(DUST),
-        col: pick(DUST_COLORS),
+        ci: (Math.random() * 4) | 0,
         a: 0.14 + z * 0.34,
         drift: (Math.random() - 0.5) * 8,
       };
@@ -82,13 +107,12 @@ export default function Cinema() {
     const parts = [];
     const spawn = (x, y, vx, vy, life, size) => {
       if (parts.length > 400) return;
-      parts.push({ x, y, vx, vy, life, max: life, size, ch: pick(TRAIL), col: pick(TRAIL_COLORS) });
+      parts.push({ x, y, vx, vy, life, max: life, size, ch: pick(TRAIL), ci: (Math.random() * 5) | 0 });
     };
 
 
     let prevArrow = null;
     const landed = {};
-    let bar = 0;
     let hudText = '';
     let hudShown = null;
     let hudClock = 0;
@@ -106,17 +130,17 @@ export default function Cinema() {
 
     const drawArrowText = (alphaMul, core) => {
       // origin at the tip, pointing along +x
-      ctx.fillStyle = core ? '#fff6e6' : ctx.fillStyle;
+      ctx.fillStyle = core ? P.head : ctx.fillStyle;
       ctx.globalAlpha = alphaMul;
       ctx.fillText('>', -CELL * 0.9, 0);
       for (let k = 0; k < SHAFT; k += 1) {
         const fade = 1 - k / (SHAFT + 3);
         ctx.globalAlpha = alphaMul * fade;
-        if (core) ctx.fillStyle = k < 3 ? '#fff6e6' : '#ece6d8';
+        if (core) ctx.fillStyle = k < 3 ? P.head : P.shaft;
         ctx.fillText(shaft[k], -CELL * (k + 2), 0);
       }
       ctx.globalAlpha = alphaMul * 0.9;
-      if (core) ctx.fillStyle = '#e9c98f';
+      if (core) ctx.fillStyle = P.fletch;
       ctx.fillText('«', -CELL * (SHAFT + 2), 0);
       ctx.fillText('«', -CELL * (SHAFT + 2.8), 0);
       ctx.globalAlpha = 1;
@@ -143,28 +167,28 @@ export default function Cinema() {
       for (let gI = 1; gI <= ghosts; gI += 1) {
         ctx.save();
         ctx.translate(-gI * (6 + speed * 0.6), 0);
-        ctx.fillStyle = '#e9c98f';
+        ctx.fillStyle = P.fletch;
         drawArrowText(0.16 / gI, false);
         ctx.restore();
       }
 
       // chromatic split
       const split = 1.5 + Math.min(3, speed * 0.08);
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalCompositeOperation = P.blend;
       ctx.save();
       ctx.translate(0, -split);
-      ctx.fillStyle = '#ff3b3b';
+      ctx.fillStyle = P.red;
       drawArrowText(0.55, false);
       ctx.restore();
       ctx.save();
       ctx.translate(0, split);
-      ctx.fillStyle = '#4a4aff';
+      ctx.fillStyle = P.blue;
       drawArrowText(0.6, false);
       ctx.restore();
       ctx.globalCompositeOperation = 'source-over';
 
       // core with a tight glow
-      ctx.shadowColor = 'rgba(233, 201, 143, 0.8)';
+      ctx.shadowColor = P.glow;
       ctx.shadowBlur = 8;
       drawArrowText(1, true);
       ctx.shadowBlur = 0;
@@ -184,6 +208,7 @@ export default function Cinema() {
       const v = scrollState.velocity;
       const sy = window.scrollY;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      P = PALETTE[getTheme()] || PALETTE.dark;
       ctx.clearRect(0, 0, W, H);
       ctx.textBaseline = 'middle';
 
@@ -277,15 +302,17 @@ export default function Cinema() {
 
         const size = 10 + m.z * 8;
         ctx.font = `${size | 0}px ui-monospace, Menlo, monospace`;
-        ctx.fillStyle = `rgba(${m.col},${m.a})`;
+        const col = P.dust[m.ci];
+        const a = m.a * P.dustAlpha;
+        ctx.fillStyle = `rgba(${col},${a})`;
         ctx.fillText(m.ch, m.x, m.y);
 
         const streak = IS_PHONE ? 0 : Math.min(160, Math.abs(v) * m.z * 3);
         if (streak > 6) {
           const dir = v > 0 ? 1 : -1;
           const g = ctx.createLinearGradient(m.x, m.y, m.x, m.y + streak * dir);
-          g.addColorStop(0, `rgba(${m.col},${m.a * 0.8})`);
-          g.addColorStop(1, `rgba(${m.col},0)`);
+          g.addColorStop(0, `rgba(${col},${a * 0.8})`);
+          g.addColorStop(1, `rgba(${col},0)`);
           ctx.fillStyle = g;
           ctx.fillRect(m.x + size * 0.25, dir > 0 ? m.y : m.y - streak, 1, streak);
         }
@@ -306,20 +333,13 @@ export default function Cinema() {
         q.y += q.vy * dt - v * 0.5;
         if (Math.random() < 0.12) q.ch = pick(TRAIL);
         ctx.globalAlpha = Math.min(1, (q.life / q.max) * 1.4);
-        ctx.fillStyle = q.col;
+        ctx.fillStyle = P.trail[q.ci];
         ctx.font = `${q.size | 0}px ui-monospace, Menlo, monospace`;
         ctx.fillText(q.ch, q.x, q.y);
       }
       ctx.globalAlpha = 1;
 
       if (arrow) drawArrow(arrow.x, arrow.y, arrow.tx, arrow.ty, Math.abs(v), dt);
-
-      // ---- letterbox bars while scrolling fast ----
-      const target = IS_PHONE ? 0 : Math.min(1, Math.max(0, Math.abs(v) - 3) / 28);
-      bar += (target - bar) * (target > bar ? 0.12 : 0.05);
-      const s = bar < 0.003 ? 0 : bar;
-      topRef.current.style.transform = `scaleY(${s})`;
-      botRef.current.style.transform = `scaleY(${s})`;
 
       // ---- timecode (updated ~12 times a second) ----
       hudClock += dt;
@@ -363,8 +383,6 @@ export default function Cinema() {
   return (
     <>
       <canvas ref={canvasRef} className="cinema" aria-hidden="true" />
-      <div ref={topRef} className="letterbox letterbox--top" aria-hidden="true" />
-      <div ref={botRef} className="letterbox letterbox--bottom" aria-hidden="true" />
       <div ref={hudRef} className="hud mono" aria-hidden="true">
         <span ref={sceneRef} />
         <span ref={tcRef} className="hud__tc" />
