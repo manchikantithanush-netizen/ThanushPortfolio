@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05050b" />
+    <meta name="robots" content="noindex" />
+    <title>404 · Missed — Thanush Manchikanti</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Martian+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --night: #05050b;
+        --text: #ece6d8;
+        --dim: rgba(236, 230, 216, 0.62);
+        --line: rgba(236, 230, 216, 0.3);
+        --paper: #f3eee3;
+        --gold: #e9c98f;
+        --mono: 'Martian Mono', ui-monospace, Menlo, monospace;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        background: var(--night);
+        color: var(--text);
+        font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      main {
+        position: relative;
+        z-index: 1;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 clamp(18px, 6vw, 80px);
+        pointer-events: none;
+      }
+      .tag {
+        align-self: flex-start;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 8px 11px;
+        box-shadow: inset 0 0 0 1px var(--line);
+        color: var(--dim);
+      }
+      h1 {
+        margin: 22px 0 10px;
+        font-weight: 900;
+        font-stretch: 125%;
+        text-transform: uppercase;
+        font-size: clamp(4.5rem, 20vw, 16rem);
+        line-height: 0.8;
+        letter-spacing: -0.04em;
+      }
+      h1 span {
+        display: inline-block;
+        background: var(--paper);
+        color: var(--night);
+        padding: 0.04em 0.1em 0.02em 0.06em;
+      }
+      p {
+        max-width: 34ch;
+        font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+        line-height: 1.4;
+        color: var(--dim);
+        margin-top: 14px;
+      }
+      a {
+        pointer-events: auto;
+        align-self: flex-start;
+        margin-top: 28px;
+        font-family: var(--mono);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        text-decoration: none;
+        color: var(--night);
+        background: var(--paper);
+        padding: 14px 22px;
+        transition: background 0.2s;
+      }
+      a:hover,
+      a:focus-visible {
+        background: var(--gold);
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <main>
+      <span class="tag">Error 404</span>
+      <h1><span id="code">404</span></h1>
+      <p>Missed. This page doesn't exist; the arrow landed somewhere else.</p>
+      <a href="/">Back to the site</a>
+    </main>
+
+    <script>
+      // A glyph arrow stuck in the ground at an angle, still quivering from
+      // the impact, with a few glyphs settling around it.
+      (function () {
+        var GLYPHS = '<>/\\{}[]=+*#01;:'.split('');
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var c = document.getElementById('scene');
+        var ctx = c.getContext('2d');
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var W, H, ground, hitX;
+        var t0 = performance.now();
+        var dust = [];
+
+        function size() {
+          W = window.innerWidth;
+          H = window.innerHeight;
+          c.width = W * dpr;
+          c.height = H * dpr;
+          ground = H * 0.82;
+          hitX = W * (W < 700 ? 0.72 : 0.74);
+        }
+        size();
+        window.addEventListener('resize', size);
+
+        for (var i = 0; i < 40; i++) {
+          dust.push({
+            x: hitX + (Math.random() - 0.5) * 260,
+            y: ground - Math.random() * 40,
+            vy: -10 - Math.random() * 25,
+            a: 0.15 + Math.random() * 0.4,
+            ch: GLYPHS[(Math.random() * GLYPHS.length) | 0],
+            col: Math.random() < 0.6 ? '233,201,143' : '236,230,216',
+          });
+        }
+
+        function frame(now) {
+          var t = (now - t0) / 1000;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+
+          // ground: a dotted line of glyphs
+          ctx.font = '12px ui-monospace, Menlo, monospace';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = 'rgba(236,230,216,0.22)';
+          for (var x = 0; x < W; x += 12) ctx.fillText(x % 48 === 0 ? '+' : '.', x, ground);
+
+          // glow where it struck
+          var g = ctx.createRadialGradient(hitX, ground, 0, hitX, ground, 140);
+          g.addColorStop(0, 'rgba(255,140,80,0.18)');
+          g.addColorStop(1, 'rgba(255,106,43,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(hitX - 140, ground - 140, 280, 280);
+
+          // the arrow: shaft set in type, buried tip-first at an angle,
+          // quivering with a decaying wobble
+          var wobble = reduced ? 0 : Math.sin(t * 22) * 0.06 * Math.exp(-t * 1.2) + Math.sin(t * 1.3) * 0.004;
+          ctx.save();
+          ctx.translate(hitX, ground);
+          ctx.rotate(-Math.PI * 0.78 + wobble);
+          ctx.font = '600 18px ui-monospace, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.shadowColor = 'rgba(233,201,143,0.7)';
+          ctx.shadowBlur = 8;
+          var cell = 10;
+          ctx.fillStyle = '#ece6d8';
+          for (var k = 1; k <= 13; k++) {
+            ctx.globalAlpha = 1 - k / 20;
+            ctx.fillText(k % 5 === 0 ? '━' : '─', k * cell, 0);
+          }
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#e9c98f';
+          ctx.fillText('»', 14 * cell, 0);
+          ctx.fillText('»', 14.8 * cell, 0);
+          ctx.restore();
+          ctx.shadowBlur = 0;
+
+          // glyph dust settling
+          for (var j = 0; j < dust.length; j++) {
+            var d = dust[j];
+            if (!reduced) {
+              d.y += d.vy * 0.016;
+              d.vy *= 0.985;
+              if (d.y < ground - 160) {
+                d.y = ground - Math.random() * 10;
+                d.vy = -10 - Math.random() * 25;
+              }
+              if (Math.random() < 0.01) d.ch = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+            }
+            ctx.fillStyle = 'rgba(' + d.col + ',' + d.a * Math.max(0, 1 - (ground - d.y) / 160) + ')';
+            ctx.font = '11px ui-monospace, Menlo, monospace';
+            ctx.fillText(d.ch, d.x, d.y);
+          }
+
+          if (!reduced) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+
+        // "404" decodes in from glyphs
+        var el = document.getElementById('code');
+        if (!reduced) {
+          var start = performance.now();
+          (function dec(now) {
+            var p = Math.min(1, (now - start) / 900);
+            var out = '';
+            for (var i = 0; i < 3; i++) out += p > 0.3 + i * 0.2 ? '404'[i] : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+            el.textContent = out;
+            if (p < 1) requestAnimationFrame(dec);
+            else el.textContent = '404';
+          })(start);
+        }
+      })();
+    </script>
+  </body>
+</html>

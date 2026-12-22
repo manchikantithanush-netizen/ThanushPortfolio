@@ -1,6 +1,7 @@
 import { useSmoothScroll } from '../context/SmoothScroll';
 import { useActiveSection } from '../hooks/useActiveSection';
 import SoundToggle from './SoundToggle';
+import MusicToggle from './MusicToggle';
 
 const LINKS = [
   { id: 'work', label: 'Work' },
@@ -26,6 +27,7 @@ export default function Nav() {
           ↻<span className="nav__replay-text"> Replay intro</span>
         </button>
         <SoundToggle />
+        <MusicToggle />
       </div>
       <nav className="nav__links" aria-label="Primary">
         {LINKS.map((l) => (

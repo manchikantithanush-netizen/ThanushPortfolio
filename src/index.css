@@ -1483,3 +1483,7 @@ video {
   background: var(--paper);
   color: var(--night);
 }
+
+.music-toggle:not(.is-on) {
+  opacity: 0.7;
+}

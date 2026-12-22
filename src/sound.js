@@ -39,7 +39,7 @@ function ensure() {
 const live = () => enabled && ctx && ctx.state === 'running';
 
 // ---------- primitives ----------
-function tone(freq, dur, { type = 'square', vol = 0.5, to, delay = 0, attack = 0.004, vib, detune = 0 } = {}) {
+function tone(freq, dur, { type = 'square', vol = 0.5, to, delay = 0, attack = 0.004, vib, detune = 0, dest } = {}) {
   if (!live()) return;
   const t0 = ctx.currentTime + delay;
   const o = ctx.createOscillator();
@@ -64,12 +64,12 @@ function tone(freq, dur, { type = 'square', vol = 0.5, to, delay = 0, attack = 0
   g.gain.exponentialRampToValueAtTime(vol, t0 + attack);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   o.connect(g);
-  g.connect(master);
+  g.connect(dest || master);
   o.start(t0);
   o.stop(t0 + dur + 0.02);
 }
 
-function noise(dur, { vol = 0.4, freq = 2000, to, q = 0.8, delay = 0, type = 'bandpass', attack = 0.005 } = {}) {
+function noise(dur, { vol = 0.4, freq = 2000, to, q = 0.8, delay = 0, type = 'bandpass', attack = 0.005, dest } = {}) {
   if (!live()) return;
   const t0 = ctx.currentTime + delay;
   const src = ctx.createBufferSource();
@@ -86,7 +86,7 @@ function noise(dur, { vol = 0.4, freq = 2000, to, q = 0.8, delay = 0, type = 'ba
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   src.connect(f);
   f.connect(g);
-  g.connect(master);
+  g.connect(dest || master);
   src.start(t0);
   src.stop(t0 + dur + 0.05);
 }
@@ -319,6 +319,120 @@ export function useSound() {
       return () => listeners.delete(cb);
     },
     () => enabled,
+    () => false
+  );
+}
+
+// ---------- background soundtrack ----------
+/*
+ * A 4-bar chiptune loop in A minor (Am F C G) at 100 BPM, scheduled a
+ * little ahead of time on the audio clock. The arrangement follows the
+ * section on screen and changes on the next bar:
+ *   0 hero    bass + gentle arpeggio
+ *   1 work    + kick and hats, busier arpeggio
+ *   2 about   slow, soft, half-time
+ *   3 contact full drums, higher, more urgent
+ */
+const MUSIC_KEY = 'music';
+let musicOn = typeof window === 'undefined' || localStorage.getItem(MUSIC_KEY) !== 'off';
+const musicListeners = new Set();
+
+const STEP = 60 / 100 / 4; // one 16th note
+const CHORDS = [
+  { bass: -24, tones: [0, 3, 7] }, // Am
+  { bass: -28, tones: [-4, 0, 3] }, // F
+  { bass: -21, tones: [3, 7, 10] }, // C
+  { bass: -26, tones: [-2, 2, 5] }, // G
+];
+const ARR = [
+  { bass: [0, 8], arpEvery: 2, arpOct: 12, arpVol: 0.05, arpType: 'square', kick: [], hat: false, snare: [] },
+  { bass: [0, 3, 6, 8, 11, 14], arpEvery: 1, arpOct: 12, arpVol: 0.04, arpType: 'square', kick: [0, 8], hat: true, snare: [] },
+  { bass: [0], arpEvery: 4, arpOct: 0, arpVol: 0.06, arpType: 'triangle', kick: [], hat: false, snare: [] },
+  { bass: [0, 2, 3, 6, 8, 10, 11, 14], arpEvery: 1, arpOct: 24, arpVol: 0.03, arpType: 'square', kick: [0, 6, 8, 11], hat: true, snare: [4, 12] },
+];
+
+let mGain = null;
+let timer = null;
+let nextTime = 0;
+let step = 0;
+let section = 0;
+let pending = 0;
+
+function scheduleStep(t, st) {
+  const bar = Math.floor(st / 16) % 4;
+  const s16 = st % 16;
+  if (s16 === 0) section = pending; // arrangement changes on the bar
+  const a = ARR[section];
+  const c = CHORDS[bar];
+  const delay = Math.max(0, t - ctx.currentTime);
+  const opt = (o) => ({ ...o, delay, dest: mGain });
+
+  if (a.bass.includes(s16)) tone(N(c.bass), STEP * (a.bass.length <= 2 ? 6 : 1.6), opt({ type: 'triangle', vol: 0.32 }));
+  if (s16 % a.arpEvery === 0) {
+    const k = (s16 / a.arpEvery) | 0;
+    const note = c.tones[k % 3] + a.arpOct + (k % 6 >= 3 ? 12 : 0);
+    tone(N(note), STEP * 0.9, opt({ type: a.arpType, vol: a.arpVol }));
+  }
+  if (a.kick.includes(s16)) tone(150, 0.14, opt({ type: 'triangle', vol: 0.45, to: 45 }));
+  if (a.hat && s16 % 2 === 1) noise(0.03, opt({ vol: 0.06, freq: 8000, type: 'highpass', q: 0.5 }));
+  if (a.snare.includes(s16)) noise(0.1, opt({ vol: 0.14, freq: 1800, q: 0.9 }));
+}
+
+function tick() {
+  if (!live() || document.hidden) {
+    if (ctx) nextTime = ctx.currentTime + 0.05;
+    return;
+  }
+  while (nextTime < ctx.currentTime + 0.12) {
+    scheduleStep(nextTime, step);
+    nextTime += STEP;
+    step += 1;
+  }
+}
+
+export const music = {
+  start() {
+    if (timer || !ctx) return;
+    if (!mGain) {
+      mGain = ctx.createGain();
+      mGain.connect(master);
+    }
+    mGain.gain.cancelScheduledValues(ctx.currentTime);
+    mGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    mGain.gain.exponentialRampToValueAtTime(0.55, ctx.currentTime + 2.5);
+    step = 0;
+    section = pending;
+    nextTime = ctx.currentTime + 0.1;
+    timer = setInterval(tick, 25);
+  },
+  stop() {
+    if (!timer) return;
+    clearInterval(timer);
+    timer = null;
+    if (mGain && ctx) {
+      mGain.gain.cancelScheduledValues(ctx.currentTime);
+      mGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
+    }
+  },
+  setSection(i) {
+    pending = Math.max(0, Math.min(ARR.length - 1, i));
+  },
+  ready: () => live(),
+};
+
+export function setMusic(on) {
+  musicOn = on;
+  localStorage.setItem(MUSIC_KEY, on ? 'on' : 'off');
+  musicListeners.forEach((l) => l());
+}
+
+export function useMusic() {
+  return useSyncExternalStore(
+    (cb) => {
+      musicListeners.add(cb);
+      return () => musicListeners.delete(cb);
+    },
+    () => musicOn,
     () => false
   );
 }
