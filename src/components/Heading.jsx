@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import Scramble from './Scramble';
-import { useTier } from '../device';
+import { useTier, IS_PHONE } from '../device';
 
 /**
  * Big section heading. While it scrolls into view the letters widen from
@@ -16,7 +16,8 @@ export default function Heading({ text, className = '', children }) {
   const blur = useTransform(scrollYProgress, [0, 0.7], [10, 0]);
   const filter = useTransform(blur, (v) => (v < 0.2 ? 'none' : `blur(${v}px)`));
   const opacity = useTransform(scrollYProgress, [0, 0.6], [0.15, 1]);
-  const lite = useTier() === 'lite';
+  // Phones get a plain heading: the width/blur morph is heavy on scroll there.
+  const lite = useTier() === 'lite' || IS_PHONE;
 
   return (
     <motion.h2 ref={ref} className={`big-head ${className}`} style={lite ? undefined : { fontStretch, filter, opacity }}>

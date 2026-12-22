@@ -8,6 +8,7 @@ import About from './components/About';
 import Ticker from './components/Ticker';
 import Contact from './components/Contact';
 import Cinema from './components/Cinema';
+import Start from './components/Start';
 import { useTier, watchFrameRate } from './device';
 import { sfx, primeOnFirstGesture } from './sound';
 
@@ -15,18 +16,22 @@ primeOnFirstGesture();
 
 export default function App() {
   const tier = useTier();
-  const [intro, setIntro] = useState(shouldPlayIntro);
-  const showIntro = intro && tier !== 'lite';
+  // gate -> intro -> site. The Start screen shows whenever the intro is
+  // about to play on load; replays skip it (the visitor already clicked).
+  const [stage, setStage] = useState(() => (shouldPlayIntro() ? 'gate' : 'site'));
+  const showGate = stage === 'gate' && tier !== 'lite';
+  const showIntro = stage === 'intro' && tier !== 'lite';
+  const onSite = !showGate && !showIntro;
 
   // Once the site itself is showing, make sure it runs smoothly here;
   // if not, drop to the simple version.
   useEffect(() => {
-    if (showIntro) return undefined;
+    if (!onSite) return undefined;
     return watchFrameRate({ seconds: 4, minFps: 28 });
-  }, [showIntro]);
+  }, [onSite]);
 
   useEffect(() => {
-    const replay = () => setIntro(true);
+    const replay = () => setStage('intro');
     window.addEventListener('replay-intro', replay);
     return () => window.removeEventListener('replay-intro', replay);
   }, []);
@@ -57,11 +62,12 @@ export default function App() {
 
   return (
     <SmoothScrollProvider>
-      {showIntro && <Intro onDone={() => setIntro(false)} />}
+      {showGate && <Start onStart={() => setStage('intro')} />}
+      {showIntro && <Intro onDone={() => setStage('site')} />}
       {tier !== 'lite' && <Cinema />}
       <Nav />
       <main>
-        <Hero ready={!showIntro} />
+        <Hero ready={onSite} />
         <Work />
         <Ticker />
         <About />

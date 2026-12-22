@@ -1351,3 +1351,135 @@ video {
     display: inline;
   }
 }
+
+/* ---------- Phones: toned-down motion (desktop and tablets unchanged) ---------- */
+.is-phone .rv--up {
+  filter: none;
+  transform: translateY(14px);
+}
+
+.is-phone .rv--scene {
+  filter: none;
+}
+
+.is-phone .rv {
+  transition-duration: 0.6s, 0.6s, 0s, 0.7s;
+}
+
+.is-phone .row {
+  transform: none;
+}
+
+.is-phone .rays::before {
+  animation: none;
+}
+
+.is-phone .big-head {
+  will-change: auto;
+}
+
+/* ---------- Start screen ---------- */
+.start {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: grid;
+  place-items: center;
+  background: var(--night);
+}
+
+.start__field,
+.start__shade {
+  position: absolute;
+  inset: 0;
+}
+
+.start__shade {
+  pointer-events: none;
+  background: radial-gradient(ellipse 50% 45% at 50% 50%, rgba(5, 5, 11, 0.92), rgba(5, 5, 11, 0.55) 60%, rgba(5, 5, 11, 0.9));
+}
+
+.start__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 0 var(--pad);
+  text-align: center;
+  transition: transform 0.6s var(--ease), filter 0.6s var(--ease);
+}
+
+.start__name {
+  font-weight: 900;
+  font-stretch: 125%;
+  text-transform: uppercase;
+  font-size: clamp(1.4rem, 4.4vw, 3.4rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  min-height: 1em;
+}
+
+.start__btn {
+  margin: 14px 0 2px;
+  font-family: var(--mono);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 14px 34px;
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+}
+
+.start__btn:hover,
+.start__btn:focus-visible {
+  background: var(--paper);
+  color: var(--night);
+  box-shadow: none;
+  outline: none;
+}
+
+.start__hint {
+  color: var(--dim);
+  font-size: 10px;
+}
+
+.start__mute {
+  color: var(--dim);
+  font-size: 10px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  opacity: 0.7;
+}
+
+.start__mute:hover {
+  color: var(--gold);
+  opacity: 1;
+}
+
+/* On start: the button flashes, the content pulls back, the screen fades
+   into the intro's identical dark background. */
+.start.is-leaving {
+  pointer-events: none;
+}
+
+.start__field {
+  transition: opacity 0.6s var(--ease);
+}
+
+.start.is-leaving .start__field {
+  opacity: 0;
+}
+
+.start.is-leaving .start__inner {
+  opacity: 0;
+  transform: scale(0.94);
+  filter: blur(6px);
+  transition: transform 0.6s var(--ease), filter 0.6s var(--ease), opacity 0.5s var(--ease) 0.1s;
+}
+
+.start.is-leaving .start__btn {
+  background: var(--paper);
+  color: var(--night);
+}

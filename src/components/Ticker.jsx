@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { scrollState } from '../context/SmoothScroll';
-import { useTier } from '../device';
+import { useTier, IS_PHONE } from '../device';
 
 const ITEMS = ['Kotlin', 'Android', 'Unity', 'C#', 'Arduino', 'C++', 'React', 'JavaScript', 'Soldering', 'Git'];
 
@@ -23,7 +23,7 @@ export default function Ticker() {
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const v = scrollState.velocity;
+      const v = IS_PHONE ? 0 : scrollState.velocity;
       const half = track.scrollWidth / 2;
       x -= (60 + Math.abs(v) * 40) * dt * (v < -0.5 ? -1 : 1);
       if (x <= -half) x += half;

@@ -6,7 +6,7 @@ import InViewGate from './InViewGate';
 import ErrorBoundary from './ErrorBoundary';
 import { useSmoothScroll } from '../context/SmoothScroll';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { useTier } from '../device';
+import { useTier, IS_PHONE } from '../device';
 import { EMAIL, SOCIALS } from '../content';
 
 export default function Contact() {
@@ -33,7 +33,7 @@ export default function Contact() {
         {!reduced && (
           <ErrorBoundary>
             <InViewGate className="contact__glitch" margin="200px">
-              <GlyphField colors={['#1b1a2c', '#4a4aff', '#e9c98f', '#f3eee3']} weights={[0.74, 0.16, 0.08, 0.02]} bg="#05050b" />
+              <GlyphField colors={['#1b1a2c', '#4a4aff', '#e9c98f', '#f3eee3']} weights={[0.74, 0.16, 0.08, 0.02]} bg="#05050b" fps={IS_PHONE ? 12 : 24} rate={IS_PHONE ? 0.005 : 0.01} />
             </InViewGate>
           </ErrorBoundary>
         )}

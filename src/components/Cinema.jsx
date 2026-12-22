@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { scrollState } from '../context/SmoothScroll';
 import { sfx, flightSound } from '../sound';
+import { IS_PHONE } from '../device';
 
 /*
  * The site's "camera" layer, one fixed canvas plus a few DOM bits:
@@ -64,7 +65,7 @@ export default function Cinema() {
     window.addEventListener('resize', onResize);
 
     const mobile = W < 700;
-    const dust = Array.from({ length: mobile ? 36 : 70 }, () => {
+    const dust = Array.from({ length: IS_PHONE ? 18 : mobile ? 36 : 70 }, () => {
       const z = 0.3 + Math.random() * 0.7;
       return {
         x: Math.random() * W,
@@ -188,7 +189,8 @@ export default function Cinema() {
 
       // ---- arrow between scenes (scrubbed by scroll) ----
       let arrow = null;
-      for (let i = 1; i < bounds.length; i += 1) {
+      // (phones skip the arrow entirely)
+      for (let i = 1; i < (IS_PHONE ? 0 : bounds.length); i += 1) {
         const start = bounds[i].top - H * 1.0;
         const end = bounds[i].top - H * 0.1;
         const p = (sy - start) / (end - start);
@@ -278,7 +280,7 @@ export default function Cinema() {
         ctx.fillStyle = `rgba(${m.col},${m.a})`;
         ctx.fillText(m.ch, m.x, m.y);
 
-        const streak = Math.min(160, Math.abs(v) * m.z * 3);
+        const streak = IS_PHONE ? 0 : Math.min(160, Math.abs(v) * m.z * 3);
         if (streak > 6) {
           const dir = v > 0 ? 1 : -1;
           const g = ctx.createLinearGradient(m.x, m.y, m.x, m.y + streak * dir);
@@ -313,7 +315,7 @@ export default function Cinema() {
       if (arrow) drawArrow(arrow.x, arrow.y, arrow.tx, arrow.ty, Math.abs(v), dt);
 
       // ---- letterbox bars while scrolling fast ----
-      const target = Math.min(1, Math.max(0, Math.abs(v) - 3) / 28);
+      const target = IS_PHONE ? 0 : Math.min(1, Math.max(0, Math.abs(v) - 3) / 28);
       bar += (target - bar) * (target > bar ? 0.12 : 0.05);
       const s = bar < 0.003 ? 0 : bar;
       topRef.current.style.transform = `scaleY(${s})`;

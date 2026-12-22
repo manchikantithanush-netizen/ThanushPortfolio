@@ -57,6 +57,17 @@ export function detectTier() {
   return touch ? 'touch' : 'full';
 }
 
+/**
+ * Phones (not tablets): a touch screen whose short side is under 600px.
+ * They keep the touch experience but with toned-down motion and no
+ * scroll arrow. ?phone forces it for testing on a computer.
+ */
+export const IS_PHONE =
+  typeof window !== 'undefined' &&
+  (new URLSearchParams(window.location.search).has('phone') ||
+    (window.matchMedia('(pointer: coarse)').matches &&
+      Math.min(window.screen.width, window.screen.height) < 600));
+
 // ---------- a tiny store so components re-render on a runtime downgrade ----------
 let tier = typeof window === 'undefined' ? 'lite' : detectTier();
 const listeners = new Set();
@@ -66,6 +77,7 @@ const applyClass = () => {
   const el = document.documentElement;
   el.classList.remove('tier-full', 'tier-touch', 'tier-lite');
   el.classList.add(`tier-${tier}`);
+  el.classList.toggle('is-phone', IS_PHONE);
 };
 applyClass();
 

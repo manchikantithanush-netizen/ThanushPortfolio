@@ -6,7 +6,7 @@ import ErrorBoundary from './ErrorBoundary';
 import Scramble from './Scramble';
 import { useSmoothScroll } from '../context/SmoothScroll';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { useTier } from '../device';
+import { useTier, IS_PHONE } from '../device';
 
 /**
  * The fracture the intro's arrow left behind, recomputed with the same
@@ -56,7 +56,7 @@ export default function Hero({ ready = true }) {
             <InViewGate className="hero__field" margin="200px">
               <DotField
                 dotRadius={1.5}
-                dotSpacing={22}
+                dotSpacing={IS_PHONE ? 30 : 22}
                 bulgeStrength={80}
                 glowRadius={260}
                 cursorRadius={480}
@@ -83,10 +83,10 @@ export default function Hero({ ready = true }) {
         </motion.div>
 
         <h1 className="hero__name" aria-label="Thanush Manchikanti">
-          <motion.span className="hero__line" style={{ x: x1 }}>
+          <motion.span className="hero__line" style={IS_PHONE ? undefined : { x: x1 }}>
             <Scramble text="Thanush" play={ready} duration={900} />
           </motion.span>
-          <motion.span className="hero__line hero__line--shift" style={{ x: x2 }}>
+          <motion.span className="hero__line hero__line--shift" style={IS_PHONE ? undefined : { x: x2 }}>
             <Scramble text="Manchikanti" play={ready} duration={1200} />
           </motion.span>
         </h1>
