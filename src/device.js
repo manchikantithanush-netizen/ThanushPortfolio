@@ -1,0 +1,122 @@
+import { useSyncExternalStore } from 'react';
+
+/*
+ * Picks how much of the site to run:
+ *   full  - desktops and laptops with a mouse
+ *   touch - phones and tablets: same experience, tuned for touch
+ *   lite  - the simple version: static, no canvases, no intro
+ *
+ * lite is chosen for anything unusual or weak (TVs, consoles, e-readers,
+ * car browsers, Opera Mini, KaiOS), low-power hardware, data saver,
+ * reduced motion, or a browser missing what the effects need. It is also
+ * switched on at runtime if the device turns out to be too slow.
+ *
+ * Testing overrides: ?lite, ?touch or ?full in the URL.
+ */
+
+const UNUSUAL_UA =
+  /SmartTV|SMART-TV|Tizen|Web0S|WebOS|HbbTV|NetCast|BRAVIA|Roku|CrKey|GoogleTV|Android ?TV|AFT[A-Z]|Viera|Aquos|PlayStation|Xbox|Nintendo|Kindle\/|QtCarBrowser|Tesla|Opera Mini|OPiOS|KaiOS|Watch/i;
+
+function supportsEffects() {
+  try {
+    const c = document.createElement('canvas');
+    if (!c.getContext || !c.getContext('2d')) return false;
+  } catch {
+    return false;
+  }
+  return (
+    'IntersectionObserver' in window &&
+    'requestAnimationFrame' in window &&
+    typeof CSS !== 'undefined' &&
+    CSS.supports('clip-path', 'inset(0)') &&
+    CSS.supports('font-stretch', '125%')
+  );
+}
+
+export function detectTier() {
+  if (typeof window === 'undefined') return 'lite';
+  const q = new URLSearchParams(window.location.search);
+  if (q.has('lite')) return 'lite';
+  if (q.has('full')) return 'full';
+  if (q.has('touch')) return 'touch';
+
+  const nav = window.navigator;
+  const mq = (s) => window.matchMedia(s).matches;
+  const ua = nav.userAgent || '';
+
+  if (UNUSUAL_UA.test(ua) && !/Android.*Mobile|iPhone|iPad/.test(ua)) return 'lite';
+  if (!supportsEffects()) return 'lite';
+  if (mq('(prefers-reduced-motion: reduce)')) return 'lite';
+  if (mq('(prefers-reduced-data: reduce)') || nav.connection?.saveData) return 'lite';
+  if (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2) return 'lite';
+  if (nav.deviceMemory && nav.deviceMemory <= 2) return 'lite';
+  if (mq('(pointer: none)') && !mq('(any-pointer: fine)')) return 'lite'; // remote-controlled screens
+  if (Math.min(window.screen.width, window.screen.height) < 300) return 'lite'; // watches, tiny screens
+
+  const touch = mq('(pointer: coarse)') || (nav.maxTouchPoints > 0 && !mq('(any-pointer: fine)'));
+  return touch ? 'touch' : 'full';
+}
+
+// ---------- a tiny store so components re-render on a runtime downgrade ----------
+let tier = typeof window === 'undefined' ? 'lite' : detectTier();
+const listeners = new Set();
+
+const applyClass = () => {
+  if (typeof document === 'undefined') return;
+  const el = document.documentElement;
+  el.classList.remove('tier-full', 'tier-touch', 'tier-lite');
+  el.classList.add(`tier-${tier}`);
+};
+applyClass();
+
+export function getTier() {
+  return tier;
+}
+
+export function downgradeToLite(reason) {
+  if (tier === 'lite') return;
+  // eslint-disable-next-line no-console
+  console.info(`Switching to the simple version: ${reason}`);
+  tier = 'lite';
+  applyClass();
+  listeners.forEach((l) => l());
+}
+
+export function useTier() {
+  return useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+    () => tier,
+    () => 'lite'
+  );
+}
+
+/**
+ * Watches the frame rate for a few seconds and calls downgradeToLite if it
+ * stays low. Ignores time spent in a background tab.
+ */
+export function watchFrameRate({ seconds = 4, minFps = 28 } = {}) {
+  if (tier === 'lite' || new URLSearchParams(window.location.search).has('full')) return () => {};
+  let frames = 0;
+  let elapsed = 0;
+  let last = performance.now();
+  let raf;
+  const loop = (now) => {
+    const dt = now - last;
+    last = now;
+    if (document.visibilityState === 'visible' && dt < 1000) {
+      frames += 1;
+      elapsed += dt;
+    }
+    if (elapsed >= seconds * 1000) {
+      const fps = (frames * 1000) / elapsed;
+      if (fps < minFps) downgradeToLite(`low frame rate (${fps.toFixed(0)} fps)`);
+      return;
+    }
+    raf = requestAnimationFrame(loop);
+  };
+  raf = requestAnimationFrame(loop);
+  return () => cancelAnimationFrame(raf);
+}
