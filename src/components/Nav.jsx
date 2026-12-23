@@ -1,7 +1,6 @@
 import { useSmoothScroll } from '../context/SmoothScroll';
 import { useActiveSection } from '../hooks/useActiveSection';
 import SoundToggle from './SoundToggle';
-import MusicToggle from './MusicToggle';
 import ThemeToggle from './ThemeToggle';
 
 const LINKS = [
@@ -29,7 +28,6 @@ export default function Nav() {
         </button>
         <ThemeToggle />
         <SoundToggle />
-        <MusicToggle />
       </div>
       <nav className="nav__links" aria-label="Primary">
         {LINKS.map((l) => (

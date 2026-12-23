@@ -53,7 +53,7 @@ export default function Start({ onStart }) {
           Start
         </button>
 
-        <p className="start__hint mono">Sound on · headphones recommended</p>
+        <p className="start__hint mono">Sound on</p>
         <button className="start__mute mono" onClick={() => go(false)} data-sfx="none">
           start without sound
         </button>

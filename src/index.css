@@ -1473,9 +1473,6 @@ video {
   color: var(--night);
 }
 
-.music-toggle:not(.is-on) {
-  opacity: 0.7;
-}
 
 /* ---------- Light mode ----------
    Same design, inverted: warm paper instead of night, ink instead of
