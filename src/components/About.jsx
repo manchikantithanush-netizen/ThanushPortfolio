@@ -2,12 +2,14 @@ import Media from './Media';
 import Reveal from './Reveal';
 import Heading from './Heading';
 import Scramble from './Scramble';
-import { TOOLS, ROLES, CERTIFICATES, OFFLINE, FACTS, HEADING_MEDIA } from '../content';
+import { TOOLS, ROLES, OFFLINE, FACTS, HEADING_MEDIA } from '../content';
+import Slate from './Slate';
 
 export default function About() {
   return (
     <section id="about" className="about">
       <div className="wrap">
+        <Slate scene="03" title="About" meta="Dubai · 16" />
         <Heading text="About" className="big-head--inline">
           <Media item={HEADING_MEDIA.about} className="media--pill media--portrait" />
         </Heading>
@@ -58,20 +60,6 @@ export default function About() {
                   <div key={role}>
                     <dt>{role}</dt>
                     <dd>{where}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-
-            <div>
-              <h3 className="label">
-                <span className="tag tag--line">Certificates</span>
-              </h3>
-              <dl className="tools">
-                {CERTIFICATES.map(([issuer, names]) => (
-                  <div key={issuer}>
-                    <dt>{issuer}</dt>
-                    <dd>{names}</dd>
                   </div>
                 ))}
               </dl>

@@ -7,6 +7,7 @@ import Work from './components/Work';
 import About from './components/About';
 import Ticker from './components/Ticker';
 import Contact from './components/Contact';
+import Credentials from './components/Credentials';
 import Cinema from './components/Cinema';
 import Start from './components/Start';
 import ScrollProgress from './components/ScrollProgress';
@@ -73,6 +74,7 @@ export default function App() {
         <Work />
         <Ticker />
         <About />
+        <Credentials />
         <Contact />
       </main>
     </SmoothScrollProvider>

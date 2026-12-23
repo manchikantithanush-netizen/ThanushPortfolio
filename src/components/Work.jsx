@@ -4,6 +4,7 @@ import Reveal from './Reveal';
 import Heading from './Heading';
 import Scramble from './Scramble';
 import Upcoming from './Upcoming';
+import Slate from './Slate';
 import { FEATURED, PROJECTS, HEADING_MEDIA } from '../content';
 
 const live = (links) => links.filter((l) => l.href && l.href !== '#');
@@ -113,6 +114,7 @@ export default function Work() {
   return (
     <section id="work" className="work">
       <div className="wrap">
+        <Slate scene="02" title="Work" meta={`${PROJECTS.length + 2} projects`} />
         <Heading text="Work" className="big-head--inline">
           <Media item={HEADING_MEDIA.work} className="media--pill" />
           <sup className="big-head__count">({PROJECTS.length + 2})</sup>

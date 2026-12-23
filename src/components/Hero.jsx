@@ -83,7 +83,6 @@ export default function Hero({ ready = true }) {
       <div className="hero__inner wrap">
         <motion.div className="hero__top" style={{ opacity: fade }}>
           <span className="tag">Developer / Dubai</span>
-          <span className="tag tag--ghost">Apps · Games · Web · Hardware</span>
         </motion.div>
 
         <h1 className="hero__name" aria-label="Thanush Manchikanti">

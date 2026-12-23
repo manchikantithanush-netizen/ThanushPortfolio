@@ -47,6 +47,7 @@ const SCENES = [
   ['#top', 'Opening'],
   ['#work', 'Work'],
   ['#about', 'About'],
+  ['#certified', 'Certified'],
   ['#contact', 'Contact'],
 ];
 const pick = (a) => a[(Math.random() * a.length) | 0];

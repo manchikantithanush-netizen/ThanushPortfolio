@@ -1771,3 +1771,224 @@ body::-webkit-scrollbar {
     white-space: nowrap;
   }
 }
+
+/* =====================================================================
+   Layout v2: scenes with slates, more air, Certified
+   ===================================================================== */
+
+/* more room between and inside sections */
+.work,
+.about {
+  padding-top: clamp(120px, 16vw, 240px);
+}
+
+.big-head {
+  margin-bottom: clamp(56px, 8vw, 112px);
+}
+
+.upcoming {
+  margin-top: clamp(56px, 8vw, 104px);
+}
+
+.work__more {
+  margin-top: clamp(110px, 13vw, 180px);
+  margin-bottom: 24px;
+}
+
+.facts {
+  margin-bottom: clamp(72px, 9vw, 128px);
+}
+
+.about__cols {
+  gap: 56px;
+}
+
+/* ---------- Slate ---------- */
+.slate {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 22px;
+}
+
+.slate__clap {
+  position: relative;
+  width: 34px;
+  height: 16px;
+  flex: none;
+}
+
+/* the hinged stick, striped, snaps down on reveal */
+.slate__clap::before,
+.slate__clap i {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background: repeating-linear-gradient(-45deg, var(--paper) 0 4px, var(--night) 4px 8px);
+  box-shadow: inset 0 0 0 1px var(--paper);
+}
+
+.slate__clap::before {
+  bottom: 0;
+}
+
+.slate__clap i {
+  top: 0;
+  transform-origin: 0 100%;
+  transform: rotate(-28deg);
+  transition: transform 0.28s cubic-bezier(0.6, 0, 0.9, 0.4) calc(var(--rv-delay, 0s) + 0.35s);
+}
+
+.slate.is-in .slate__clap i {
+  transform: rotate(0deg);
+}
+
+.slate__scene {
+  color: var(--gold);
+}
+
+.slate__title {
+  color: var(--text);
+}
+
+.slate__rule {
+  flex: 1;
+  height: 1px;
+  background: var(--line-strong);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 1.1s var(--ease) 0.2s;
+}
+
+.slate.is-in .slate__rule {
+  transform: none;
+}
+
+.tier-lite .slate__rule,
+.tier-lite .slate__clap i {
+  transform: none;
+  transition: none;
+}
+
+/* ---------- Certified (certificate wall) ---------- */
+.certified {
+  position: relative;
+  padding: clamp(100px, 14vw, 200px) 0 clamp(100px, 14vw, 200px);
+}
+
+.certified__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.certified__filter {
+  pointer-events: auto;
+  gap: 8px;
+}
+
+.certified__n {
+  opacity: 0.6;
+}
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  list-style: none;
+  padding: 0;
+}
+
+.cert {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 190px;
+  padding: 22px 20px 18px;
+  background: var(--night);
+  transition: background 0.3s var(--ease);
+  animation: cert-in 0.55s var(--ease) both;
+  animation-delay: calc(var(--i) * 45ms);
+}
+
+.cert::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--gold);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.cert:hover {
+  background: var(--night-2);
+}
+
+.cert:hover::after {
+  opacity: 1;
+}
+
+.cert__issuer {
+  font-weight: 900;
+  font-stretch: 125%;
+  text-transform: uppercase;
+  font-size: clamp(1.2rem, 1.7vw, 1.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--gold);
+}
+
+.cert__name {
+  margin-top: 12px;
+  font-size: 1.02rem;
+  line-height: 1.3;
+}
+
+.cert__meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 18px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+@keyframes cert-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.tier-lite .cert,
+.is-phone .cert {
+  animation: none;
+}
+
+/* ---------- v2 on smaller screens ---------- */
+@media (max-width: 600px) {
+  .slate {
+    gap: 10px;
+    font-size: 9.5px;
+  }
+
+  .slate__meta {
+    display: none;
+  }
+
+  .cert {
+    min-height: 0;
+  }
+}

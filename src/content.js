@@ -176,15 +176,19 @@ export const ROLES = [
   ['Head of Design', 'Grade 11 magazine'],
 ];
 
-// [issuer, certificate names]
+// The certificate wall. area is used by the filter buttons.
 export const CERTIFICATES = [
-  ['Cisco', 'Introduction to Cybersecurity'],
-  ['IBM', 'AI Literacy · Data Literacy · TCP/IP on z/OS'],
-  ['TryHackMe', 'Pre Security'],
-  ['Udemy', 'Ethical Hacking'],
-  ['Forage', 'Mastercard Cybersecurity Job Simulation'],
-  ['Outskill', 'Generative AI Mastermind'],
-  ['GiveMeFive.ai', 'Web Development, Level 3'],
+  { name: 'Introduction to Cybersecurity', issuer: 'Cisco', year: '2026', area: 'Security' },
+  { name: 'Ethical Hacking', issuer: 'Udemy', year: '2026', area: 'Security' },
+  { name: 'Cybersecurity Job Simulation', issuer: 'Forage × Mastercard', year: '2026', area: 'Security' },
+  { name: 'TCP/IP on z/OS Essentials', issuer: 'IBM', year: '2026', area: 'Security' },
+  { name: 'Pre Security', issuer: 'TryHackMe', year: '2025', area: 'Security' },
+  { name: 'AI Literacy', issuer: 'IBM', year: '2026', area: 'AI' },
+  { name: 'Data Literacy', issuer: 'IBM', year: '2026', area: 'AI' },
+  { name: 'Generative AI Mastermind', issuer: 'Outskill', year: '2026', area: 'AI' },
+  { name: 'AI Tools Workshop', issuer: 'Be10x', year: '2026', area: 'AI' },
+  { name: 'Round Square website', issuer: 'IHS Dubai', year: '2026', area: 'Web' },
+  { name: 'Web Development Level 3', issuer: 'GiveMeFive.ai', year: '2022', area: 'Web' },
 ];
 
 export const OFFLINE = ['Sprinting', 'Cricket', 'Football', 'Piano (Level 4)', 'Learning ukulele', 'Collecting records'];

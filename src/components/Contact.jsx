@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import GlyphField from './GlyphField';
+import Slate from './Slate';
 import Heading from './Heading';
 import Reveal from './Reveal';
 import InViewGate from './InViewGate';
@@ -47,6 +48,7 @@ export default function Contact() {
       </div>
 
       <div className="wrap contact__inner">
+        <Slate scene="05" title="Contact" meta="say hi" />
         <Heading text="Contact" className="contact__head" />
         <Reveal as="p" className="contact__lead">
           <span className="tag">Email is the quickest way to reach me</span>
