@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#05050b" />
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]').content = '#f1ece1';
+        }
+      } catch (e) {}
+    </script>
     <meta name="robots" content="noindex" />
     <title>404 · Missed — Thanush Manchikanti</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -103,6 +111,16 @@
         background: var(--gold);
         outline: none;
       }
+      /* light mode: same palette as the main site */
+      [data-theme='light'] {
+        --night: #f1ece1;
+        --text: #15141d;
+        --dim: rgba(21, 20, 29, 0.66);
+        --line: rgba(21, 20, 29, 0.32);
+        --paper: #15141d;
+        --gold: #8a590c;
+        color-scheme: light;
+      }
     </style>
   </head>
   <body>
@@ -119,6 +137,11 @@
       // the impact, with a few glyphs settling around it.
       (function () {
         var GLYPHS = '<>/\\{}[]=+*#01;:'.split('');
+        var LIGHT = document.documentElement.dataset.theme === 'light';
+        // canvas colours as "r,g,b", matching the page theme
+        var P = LIGHT
+          ? { text: '21,20,29', gold: '138,89,12', glow: '184,61,12', shadow: 0.25 }
+          : { text: '236,230,216', gold: '233,201,143', glow: '255,120,60', shadow: 0.7 };
         var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var c = document.getElementById('scene');
         var ctx = c.getContext('2d');
@@ -145,53 +168,196 @@
             vy: -10 - Math.random() * 25,
             a: 0.15 + Math.random() * 0.4,
             ch: GLYPHS[(Math.random() * GLYPHS.length) | 0],
-            col: Math.random() < 0.6 ? '233,201,143' : '236,230,216',
+            col: Math.random() < 0.6 ? P.gold : P.text,
           });
+        }
+
+        // ---- entrance: the arrow drops out of the sky and hits the ground ----
+        var FLY_AT = 0.35; // seconds after load
+        var FLY = 0.6; // flight time
+        var IMPACT = FLY_AT + FLY;
+        var ANG = -Math.PI * 0.78; // the shaft points up-left, back where it came from
+        var trail = [];
+        var landed = false;
+        var flew = false;
+        var main = document.querySelector('main');
+
+        // "zoop" while it falls, a thud when it lands. Plays only if the
+        // browser allows sound here (it usually does when you arrived by
+        // clicking a link on the site) and the visitor hasn't muted the site.
+        var audio = null;
+        try {
+          if (localStorage.getItem('sound') !== 'off' && !reduced) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) {
+              audio = new AC();
+              if (audio.state !== 'running') audio.resume().catch(function () {});
+            }
+          }
+        } catch (e) {}
+
+        function noiseBuf() {
+          var b = audio.createBuffer(1, audio.sampleRate * 0.6, audio.sampleRate);
+          var d = b.getChannelData(0);
+          for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          return b;
+        }
+        function zoop() {
+          if (!audio || audio.state !== 'running') return;
+          var t = audio.currentTime;
+          var out = audio.createGain();
+          out.gain.value = 0.22;
+          out.connect(audio.destination);
+          // falling whistle
+          var o = audio.createOscillator();
+          var og = audio.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(1700, t);
+          o.frequency.exponentialRampToValueAtTime(170, t + FLY);
+          og.gain.setValueAtTime(0.0001, t);
+          og.gain.exponentialRampToValueAtTime(0.5, t + FLY * 0.7);
+          og.gain.exponentialRampToValueAtTime(0.0001, t + FLY + 0.02);
+          o.connect(og);
+          og.connect(out);
+          o.start(t);
+          o.stop(t + FLY + 0.05);
+          // air rushing past
+          var n = audio.createBufferSource();
+          n.buffer = noiseBuf();
+          var bp = audio.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.Q.value = 1.2;
+          bp.frequency.setValueAtTime(3200, t);
+          bp.frequency.exponentialRampToValueAtTime(500, t + FLY);
+          var ng = audio.createGain();
+          ng.gain.setValueAtTime(0.0001, t);
+          ng.gain.exponentialRampToValueAtTime(0.5, t + FLY * 0.85);
+          ng.gain.exponentialRampToValueAtTime(0.0001, t + FLY + 0.03);
+          n.connect(bp);
+          bp.connect(ng);
+          ng.connect(out);
+          n.start(t);
+          n.stop(t + FLY + 0.05);
+          // thud on impact
+          var th = audio.createOscillator();
+          var tg = audio.createGain();
+          th.type = 'sine';
+          th.frequency.setValueAtTime(150, t + FLY);
+          th.frequency.exponentialRampToValueAtTime(42, t + FLY + 0.35);
+          tg.gain.setValueAtTime(0.0001, t + FLY);
+          tg.gain.exponentialRampToValueAtTime(1.2, t + FLY + 0.006);
+          tg.gain.exponentialRampToValueAtTime(0.0001, t + FLY + 0.4);
+          th.connect(tg);
+          tg.connect(out);
+          th.start(t + FLY);
+          th.stop(t + FLY + 0.45);
+          var dirt = audio.createBufferSource();
+          dirt.buffer = noiseBuf();
+          var lp = audio.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 900;
+          var dg = audio.createGain();
+          dg.gain.setValueAtTime(0.0001, t + FLY);
+          dg.gain.exponentialRampToValueAtTime(0.6, t + FLY + 0.005);
+          dg.gain.exponentialRampToValueAtTime(0.0001, t + FLY + 0.18);
+          dirt.connect(lp);
+          lp.connect(dg);
+          dg.connect(out);
+          dirt.start(t + FLY);
+          dirt.stop(t + FLY + 0.2);
         }
 
         function frame(now) {
           var t = (now - t0) / 1000;
+          if (reduced) t = IMPACT + 99; // no entrance: already landed
+          var tImp = t - IMPACT;
+          if (!flew && t >= FLY_AT) {
+            flew = true;
+            zoop();
+          }
+          if (!landed && tImp >= 0) {
+            landed = true;
+            // kick the dust up from the impact
+            for (var b = 0; b < dust.length; b++) {
+              dust[b].x = hitX + (Math.random() - 0.5) * 220;
+              dust[b].y = ground - Math.random() * 6;
+              dust[b].vy = -60 - Math.random() * 140;
+            }
+          }
+          // a short shake on impact
+          var shake = tImp >= 0 && tImp < 0.3 ? 5 * Math.exp(-tImp * 12) : 0;
+          if (main) main.style.transform = shake > 0.3 ? 'translate(' + ((Math.random() - 0.5) * shake).toFixed(1) + 'px,' + ((Math.random() - 0.5) * shake).toFixed(1) + 'px)' : '';
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, W, H);
+          if (shake > 0.3) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
 
           // ground: a dotted line of glyphs
           ctx.font = '12px ui-monospace, Menlo, monospace';
           ctx.textBaseline = 'middle';
-          ctx.fillStyle = 'rgba(236,230,216,0.22)';
+          ctx.fillStyle = 'rgba(' + P.text + ',0.22)';
           for (var x = 0; x < W; x += 12) ctx.fillText(x % 48 === 0 ? '+' : '.', x, ground);
 
           // glow where it struck
+          var glow = tImp < 0 ? 0 : 0.18 + 0.45 * Math.exp(-tImp * 5);
           var g = ctx.createRadialGradient(hitX, ground, 0, hitX, ground, 140);
-          g.addColorStop(0, 'rgba(255,140,80,0.18)');
-          g.addColorStop(1, 'rgba(255,106,43,0)');
+          g.addColorStop(0, 'rgba(' + P.glow + ',' + glow.toFixed(3) + ')');
+          g.addColorStop(1, 'rgba(' + P.glow + ',0)');
           ctx.fillStyle = g;
           ctx.fillRect(hitX - 140, ground - 140, 280, 280);
 
           // the arrow: shaft set in type, buried tip-first at an angle,
           // quivering with a decaying wobble
-          var wobble = reduced ? 0 : Math.sin(t * 22) * 0.06 * Math.exp(-t * 1.2) + Math.sin(t * 1.3) * 0.004;
+          var wobble = 0;
+          var ax = hitX;
+          var ay = ground;
+          if (tImp < 0) {
+            // falling, tip first, speeding up
+            var p = Math.max(0, (t - FLY_AT) / FLY);
+            var dist = (1 - p * p) * Math.hypot(W, H) * 0.9;
+            ax = hitX + Math.cos(ANG) * dist;
+            ay = ground + Math.sin(ANG) * dist;
+            if (t >= FLY_AT && Math.random() < 0.7) {
+              trail.push({ x: ax + Math.cos(ANG) * 60, y: ay + Math.sin(ANG) * 60, life: 0.45, age: 0, ch: GLYPHS[(Math.random() * GLYPHS.length) | 0] });
+            }
+          } else if (!reduced) {
+            wobble = Math.sin(tImp * 22) * 0.09 * Math.exp(-tImp * 1.6) + Math.sin(t * 1.3) * 0.004;
+          }
+
+          // glyph trail left in the air behind it
+          ctx.font = '11px ui-monospace, Menlo, monospace';
+          for (var r = trail.length - 1; r >= 0; r--) {
+            var q = trail[r];
+            q.age += 1 / 60;
+            if (q.age >= q.life) {
+              trail.splice(r, 1);
+              continue;
+            }
+            ctx.fillStyle = 'rgba(' + P.gold + ',' + (0.55 * (1 - q.age / q.life)).toFixed(3) + ')';
+            ctx.fillText(q.ch, q.x, q.y);
+          }
+
           ctx.save();
-          ctx.translate(hitX, ground);
+          ctx.translate(ax, ay);
           ctx.rotate(-Math.PI * 0.78 + wobble);
           ctx.font = '600 18px ui-monospace, Menlo, monospace';
           ctx.textAlign = 'center';
-          ctx.shadowColor = 'rgba(233,201,143,0.7)';
+          ctx.shadowColor = 'rgba(' + P.gold + ',' + P.shadow + ')';
           ctx.shadowBlur = 8;
           var cell = 10;
-          ctx.fillStyle = '#ece6d8';
+          ctx.fillStyle = 'rgb(' + P.text + ')';
           for (var k = 1; k <= 13; k++) {
             ctx.globalAlpha = 1 - k / 20;
             ctx.fillText(k % 5 === 0 ? '━' : '─', k * cell, 0);
           }
           ctx.globalAlpha = 1;
-          ctx.fillStyle = '#e9c98f';
+          ctx.fillStyle = 'rgb(' + P.gold + ')';
           ctx.fillText('»', 14 * cell, 0);
           ctx.fillText('»', 14.8 * cell, 0);
           ctx.restore();
           ctx.shadowBlur = 0;
 
-          // glyph dust settling
-          for (var j = 0; j < dust.length; j++) {
+          // glyph dust settling (kicked up by the impact)
+          for (var j = 0; landed && j < dust.length; j++) {
             var d = dust[j];
             if (!reduced) {
               d.y += d.vy * 0.016;

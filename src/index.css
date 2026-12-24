@@ -251,9 +251,25 @@ video {
   clip-path: inset(-24px);
 }
 
+/* The tall project cards: the shutter opens from the top edge, so it
+   happens where you're looking instead of off-screen at their middle. */
+.feature.rv--clip,
+.upcoming.rv--clip {
+  clip-path: inset(0 -24px 100% -24px);
+  transition: clip-path 0.8s var(--ease-io);
+}
+
+.feature.rv--clip.is-in,
+.upcoming.rv--clip.is-in {
+  clip-path: inset(-24px);
+}
+
 /* Letterbox bars part; the frame starts overexposed and settles. */
 .rv--scene {
   clip-path: inset(50% 0 50% 0);
+  transition:
+    clip-path 0.8s var(--ease-io) var(--rv-delay, 0s),
+    filter 0.8s var(--ease) var(--rv-delay, 0s);
   filter: brightness(2.4) saturate(0);
 }
 
@@ -508,6 +524,10 @@ video {
   width: 1.1em;
 }
 
+.media--portrait img {
+  object-position: 50% 30%;
+}
+
 /* ---------- Work ---------- */
 .work {
   position: relative;
@@ -743,6 +763,9 @@ video {
 
 .row__body > .row__body-inner {
   overflow: hidden;
+  min-height: 0;
+  padding: 0 12px;
+  transition: padding 0.5s var(--ease-io);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 32px;
@@ -991,6 +1014,7 @@ video {
   inset: 0;
   z-index: 200;
   background: var(--night);
+  color: var(--text);
   overflow: hidden;
 }
 
@@ -1375,6 +1399,7 @@ video {
   display: grid;
   place-items: center;
   background: var(--night);
+  color: var(--text);
 }
 
 .start__field,
@@ -1990,5 +2015,244 @@ body::-webkit-scrollbar {
 
   .cert {
     min-height: 0;
+  }
+}
+
+/* ---------- Certificate tiles are buttons; viewer ---------- */
+.wall > li {
+  display: grid;
+}
+
+.cert {
+  width: 100%;
+  text-align: left;
+  padding: 24px 24px 20px;
+  cursor: pointer;
+}
+
+.cert__issuer,
+.cert__name,
+.cert__meta {
+  display: block;
+}
+
+/* long issuers ("GiveMeFive.ai", "Forage × Mastercard") stay inside */
+.cert__issuer {
+  font-size: clamp(1.05rem, 1.35vw, 1.3rem);
+  font-stretch: 112%;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  padding-right: 8px;
+}
+
+.cert__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cert__view {
+  margin-left: auto;
+  color: var(--gold);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.25s, transform 0.25s var(--ease);
+}
+
+.cert:hover .cert__view,
+.cert:focus-visible .cert__view {
+  opacity: 1;
+  transform: none;
+}
+
+.cert__meta > span:last-child {
+  margin-left: 0;
+}
+
+@media (hover: none) {
+  .cert__view {
+    opacity: 0.8;
+    transform: none;
+  }
+}
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 230;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vw, 40px);
+  background: rgba(var(--night-rgb), 0.82);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: viewer-bg 0.3s var(--ease) both;
+}
+
+.viewer.is-closing {
+  animation: viewer-bg 0.22s var(--ease) reverse both;
+}
+
+.viewer__frame {
+  position: relative;
+  width: min(1100px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid var(--line-strong);
+  background: var(--night);
+  animation: viewer-in 0.45s var(--ease) both;
+}
+
+.viewer.is-closing .viewer__frame {
+  animation: viewer-out 0.22s var(--ease) both;
+}
+
+.viewer__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+}
+
+.viewer__stage {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  background: var(--night-2);
+  overflow: hidden;
+}
+
+.viewer__stage img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100svh - 220px);
+  object-fit: contain;
+  opacity: 0;
+  clip-path: inset(50% 0 50% 0);
+  transition: opacity 0.3s, clip-path 0.55s var(--ease);
+}
+
+.viewer__stage.is-loaded img {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+}
+
+.viewer__caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.viewer__issuer {
+  font-weight: 900;
+  font-stretch: 112%;
+  text-transform: uppercase;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.viewer__name {
+  margin-top: 6px;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+}
+
+.viewer__date {
+  font-size: 11px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.viewer__nav {
+  position: absolute;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  color: var(--night);
+  background: var(--paper);
+  transform: translateY(-50%);
+  transition: background 0.2s;
+}
+
+.viewer__nav:hover,
+.viewer__nav:focus-visible {
+  background: var(--gold);
+}
+
+.viewer__nav--prev {
+  left: -22px;
+}
+
+.viewer__nav--next {
+  right: -22px;
+}
+
+@keyframes viewer-bg {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes viewer-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+
+@keyframes viewer-out {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+@media (max-width: 700px) {
+  .viewer__nav {
+    top: auto;
+    bottom: -22px;
+    transform: none;
+  }
+
+  .viewer__nav--prev {
+    left: 12px;
+  }
+
+  .viewer__nav--next {
+    right: 12px;
+  }
+
+  .viewer__frame {
+    padding-bottom: 34px;
+  }
+
+  .viewer__stage img {
+    max-height: calc(100svh - 260px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer,
+  .viewer__frame,
+  .viewer.is-closing,
+  .viewer.is-closing .viewer__frame {
+    animation: none;
+  }
+
+  .viewer__stage img {
+    clip-path: none;
+    transition: opacity 0.2s;
   }
 }

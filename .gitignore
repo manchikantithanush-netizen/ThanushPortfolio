@@ -29,3 +29,8 @@ pnpm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+# Original certificate files (private; web copies live in public/certificates)
+/CERTIFICATIONS copy/
+# Original photos and videos (web copies live in public/media)
+/media/

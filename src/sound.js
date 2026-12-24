@@ -39,6 +39,24 @@ function ensure() {
 const live = () => enabled && ctx && ctx.state === 'running';
 
 // ---------- primitives ----------
+function tone(freq, dur, { type = 'square', vol = 0.5, to, delay = 0, detune = 0 } = {}) {
+  if (!live()) return;
+  const t0 = ctx.currentTime + delay;
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t0);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+  o.detune.value = detune;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g);
+  g.connect(master);
+  o.start(t0);
+  o.stop(t0 + dur + 0.02);
+}
+
 function noise(dur, { vol = 0.4, freq = 2000, to, q = 0.8, delay = 0, type = 'bandpass', attack = 0.005 } = {}) {
   if (!live()) return;
   const t0 = ctx.currentTime + delay;
@@ -94,8 +112,18 @@ export const sfx = {
   charge: silent,
   crack: silent,
   split: silent,
-  corrupt: silent,
   reveal: silent,
+
+  // Prepable's "data corrupted": a falling static smear, garbled blips
+  // and a low two-tone error buzz
+  corrupt: () => {
+    noise(0.3, { vol: 0.26, freq: 3200, to: 260, q: 2.5 });
+    for (let i = 0; i < 6; i += 1) {
+      tone(N(24 - i * 4 + [0, 1, 6][(Math.random() * 3) | 0]), 0.035, { delay: 0.03 + i * 0.045, vol: 0.14, detune: jitter(40) });
+    }
+    tone(N(-14), 0.32, { delay: 0.3, vol: 0.2, to: N(-22) });
+    tone(N(-13), 0.32, { delay: 0.3, vol: 0.1, to: N(-21), detune: 25 });
+  },
 
   // the scroll arrow appearing: a rising whoosh
   launch: () => {

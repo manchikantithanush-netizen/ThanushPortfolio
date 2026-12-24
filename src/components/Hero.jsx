@@ -39,6 +39,7 @@ export default function Hero({ ready = true }) {
   const { scrollTo } = useSmoothScroll();
   const tier = useTier();
   const theme = useTheme();
+
   const light = theme === 'light';
   const reduced = usePrefersReducedMotion() || tier === 'lite';
   const ref = useRef(null);

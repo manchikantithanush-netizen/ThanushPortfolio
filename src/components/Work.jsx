@@ -30,13 +30,13 @@ function Featured() {
 
       <div className="feature__grid">
         <div className="feature__text">
-          <Reveal as="p" className="feature__summary" delay={0.25}>
+          <Reveal as="p" className="feature__summary" delay={0.1}>
             {f.summary}
           </Reveal>
 
           <dl className="feature__list">
             {f.features.map(([name, desc], i) => (
-              <Reveal key={name} delay={0.35 + i * 0.08}>
+              <Reveal key={name} delay={0.15 + i * 0.05}>
                 <dt>{name}</dt>
                 <dd>{desc}</dd>
               </Reveal>
@@ -57,12 +57,12 @@ function Featured() {
         </div>
 
         <div className="feature__media">
-          <Reveal variant="scene" delay={0.3}>
+          <Reveal variant="scene" delay={0.1}>
             <Media item={lead} className="media--tall" />
           </Reveal>
           <div className="feature__media-row">
             {rest.map((m, i) => (
-              <Reveal key={i} variant="scene" delay={0.45 + i * 0.1}>
+              <Reveal key={i} variant="scene" delay={0.2 + i * 0.08}>
                 <Media item={m} className="media--square" />
               </Reveal>
             ))}

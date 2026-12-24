@@ -3,7 +3,7 @@ import Lenis from 'lenis';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { useTier } from '../device';
 
-const SmoothScrollContext = createContext({ scrollTo: () => {} });
+const SmoothScrollContext = createContext({ scrollTo: () => {}, lock: () => {} });
 
 /**
  * Live scroll numbers for effects that run their own animation loop
@@ -83,8 +83,18 @@ export function SmoothScrollProvider({ children }) {
     [reduced]
   );
 
+  // Freeze page scrolling (e.g. while a modal is open).
+  const lock = useCallback((on) => {
+    const lenis = lenisRef.current;
+    document.documentElement.style.overflow = on ? 'hidden' : '';
+    if (lenis) {
+      if (on) lenis.stop();
+      else lenis.start();
+    }
+  }, []);
+
   return (
-    <SmoothScrollContext.Provider value={{ scrollTo }}>
+    <SmoothScrollContext.Provider value={{ scrollTo, lock }}>
       {children}
     </SmoothScrollContext.Provider>
   );

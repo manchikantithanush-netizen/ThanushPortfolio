@@ -33,9 +33,9 @@ export const FEATURED = {
     { label: 'GitHub', href: 'https://github.com/manchikantithanush-netizen/Synthese' },
   ],
   media: [
-    { src: '', type: 'image', alt: 'Synthese workout screen', label: 'Screenshot: live workout' },
-    { src: '', type: 'video', alt: 'Synthese meal analysis', label: 'Clip: meal analysis' },
-    { src: '', type: 'image', alt: 'Synthese dashboard', label: 'Screenshot: dashboard' },
+    { src: './media/synthese-overview.jpg', type: 'image', alt: 'Synthese: an all-in-one fitness app for young athletes, shown on a phone', label: 'Synthese overview' },
+    { src: './media/synthese-meals.mp4', type: 'video', alt: 'Synthese food tracker: logging a meal and water intake', label: 'Clip: meal analysis' },
+    { src: './media/synthese-dashboard.jpg', type: 'image', alt: 'Synthese home dashboard with a health score of 79 and a step counter', label: 'Screenshot: dashboard' },
   ],
 };
 
@@ -74,7 +74,7 @@ export const PROJECTS = [
       { label: 'Website', href: 'https://clarifythisnow.netlify.app' },
       { label: 'GitHub', href: 'https://github.com/manchikantithanush-netizen/ClarifyThis' },
     ],
-    media: { src: '', type: 'video', alt: '', label: 'Clip: ClarifyThis in use' },
+    media: { src: './media/clarifythis.mp4', type: 'video', alt: 'ClarifyThis explaining a Python task inside Obsidian', label: 'Clip: ClarifyThis in use' },
   },
   {
     title: 'Round Square 2026',
@@ -84,7 +84,7 @@ export const PROJECTS = [
       'The official web app for The Indian High School’s Round Square Conference, built with Keshav and Evan. It was the digital guide for participants and part of the event going paperless. Recognised with a certificate from the school.',
     stack: ['HTML', 'CSS', 'JavaScript', 'PostgreSQL'],
     links: [{ label: 'Live site', href: 'https://roundsquareihs.vercel.app' }],
-    media: { src: '', type: 'image', alt: '', label: 'Screenshot: conference site' },
+    media: { src: './media/round-square.jpg', type: 'image', alt: 'Round Square 2026 conference website landing page', label: 'Screenshot: conference site' },
   },
   {
     title: 'LOOP392',
@@ -93,7 +93,7 @@ export const PROJECTS = [
     summary:
       'A psychological horror game. You play a forest ranger told to guard the forest, who slowly realises he has been there 392 times before, stuck in a loop he can’t remember. About manipulation, memory and control.',
     stack: ['Unity', 'C#'],
-    media: { src: '', type: 'video', alt: '', label: 'Clip: gameplay' },
+    media: { src: './media/loop392.mp4', type: 'video', alt: 'LOOP392 gameplay: exploring a dark cabin', label: 'Clip: gameplay' },
   },
   {
     title: 'Flipper Zero clone',
@@ -102,7 +102,6 @@ export const PROJECTS = [
     summary:
       'A handheld that recreates a good part of what a Flipper Zero does, built from an ESP32 and Arduino parts.',
     stack: ['ESP32', 'Arduino', 'C++'],
-    media: { src: '', type: 'image', alt: '', label: 'Photo: the device' },
   },
   {
     title: 'Net-Zero City Simulator',
@@ -112,7 +111,7 @@ export const PROJECTS = [
       'Spend a $5 billion budget across six sectors to take a city of 20 million to net zero by 2050, then watch an animated timeline play out your choices. Hand-built SVG charts, no libraries.',
     stack: ['JavaScript', 'SVG', 'Vite'],
     links: [{ label: 'GitHub', href: 'https://github.com/manchikantithanush-netizen/NetZero-Simulator' }],
-    media: { src: '', type: 'image', alt: '', label: 'Screenshot: simulator' },
+    media: { src: './media/net-zero-city.jpg', type: 'image', alt: 'Net-Zero City Simulator dashboard with emissions, budget and upgrade choices', label: 'Screenshot: simulator' },
   },
   {
     title: 'Gear Shift Racing',
@@ -121,7 +120,7 @@ export const PROJECTS = [
     summary: 'The official website for the Gear Shift Racing team in F1 in Schools.',
     stack: ['React', 'TypeScript', 'Vite'],
     links: [{ label: 'Live site', href: 'https://gsrracing.netlify.app' }],
-    media: { src: '', type: 'image', alt: '', label: 'Screenshot: GSR site' },
+    media: { src: './media/gear-shift-racing.jpg', type: 'image', alt: 'Gear Shift Racing website: From concept to circuit', label: 'Screenshot: GSR site' },
   },
   {
     title: 'AltF4',
@@ -147,7 +146,7 @@ export const PROJECTS = [
     year: '2026',
     summary: 'Head of design for our class magazine, a 90s-themed edition, four months from start to print.',
     stack: ['Canva', 'Graphic design'],
-    media: { src: '', type: 'image', alt: '', label: 'Photo: magazine spread' },
+    media: { src: './media/grade-11-magazine.jpg', type: 'image', alt: 'Grade 11 magazine cover: Iconic. 90s. Culture.', label: 'Photo: magazine cover' },
   },
   {
     title: 'This website',
@@ -176,27 +175,28 @@ export const ROLES = [
   ['Head of Design', 'Grade 11 magazine'],
 ];
 
-// The certificate wall. area is used by the filter buttons.
+// The certificate wall. area is used by the filter buttons; image is the
+// certificate itself (public/certificates/), shown in the viewer.
 export const CERTIFICATES = [
-  { name: 'Introduction to Cybersecurity', issuer: 'Cisco', year: '2026', area: 'Security' },
-  { name: 'Ethical Hacking', issuer: 'Udemy', year: '2026', area: 'Security' },
-  { name: 'Cybersecurity Job Simulation', issuer: 'Forage × Mastercard', year: '2026', area: 'Security' },
-  { name: 'TCP/IP on z/OS Essentials', issuer: 'IBM', year: '2026', area: 'Security' },
-  { name: 'Pre Security', issuer: 'TryHackMe', year: '2025', area: 'Security' },
-  { name: 'AI Literacy', issuer: 'IBM', year: '2026', area: 'AI' },
-  { name: 'Data Literacy', issuer: 'IBM', year: '2026', area: 'AI' },
-  { name: 'Generative AI Mastermind', issuer: 'Outskill', year: '2026', area: 'AI' },
-  { name: 'AI Tools Workshop', issuer: 'Be10x', year: '2026', area: 'AI' },
-  { name: 'Round Square website', issuer: 'IHS Dubai', year: '2026', area: 'Web' },
-  { name: 'Web Development Level 3', issuer: 'GiveMeFive.ai', year: '2022', area: 'Web' },
+  { name: 'Introduction to Cybersecurity', issuer: 'Cisco', date: 'Mar 2026', area: 'Security', image: './certificates/cisco-intro-cybersecurity.jpg' },
+  { name: 'Learn Ethical Hacking From Scratch', issuer: 'Udemy', date: 'Nov 2026', area: 'Security', image: './certificates/udemy-ethical-hacking.jpg' },
+  { name: 'Cybersecurity Job Simulation', issuer: 'Forage × Mastercard', date: 'Nov 2026', area: 'Security', image: './certificates/forage-mastercard.jpg' },
+  { name: 'TCP/IP on z/OS Essentials', issuer: 'IBM', date: 'Mar 2026', area: 'Security', image: './certificates/ibm-tcpip-zos.jpg' },
+  { name: 'Pre Security', issuer: 'TryHackMe', date: 'Mar 2025', area: 'Security', image: './certificates/tryhackme-pre-security.jpg' },
+  { name: 'AI Literacy', issuer: 'IBM', date: 'Dec 2026', area: 'AI', image: './certificates/ibm-ai-literacy.jpg' },
+  { name: 'Data Literacy', issuer: 'IBM', date: 'Dec 2026', area: 'AI', image: './certificates/ibm-data-literacy.jpg' },
+  { name: 'Generative AI Mastermind', issuer: 'Outskill', date: 'Jan 2026', area: 'AI', image: './certificates/outskill-genai.jpg' },
+  { name: 'AI Tools Workshop', issuer: 'Be10x', date: 'Jul 2026', area: 'AI', image: './certificates/be10x-ai-tools.jpg' },
+  { name: 'Round Square Core Team, Certificate of Leadership', issuer: 'IHS Dubai', date: 'Oct 2026', area: 'Leadership', image: './certificates/ihs-round-square.jpg' },
+  { name: 'Web Development Level 3', issuer: 'GiveMeFive.ai', date: 'Feb 2022', area: 'Web', image: './certificates/givemefive-webdev.jpg' },
 ];
 
 export const OFFLINE = ['Sprinting', 'Cricket', 'Football', 'Piano (Level 4)', 'Learning ukulele', 'Collecting records'];
 
 // Small media set inside the big "Work" and "About" headings.
 export const HEADING_MEDIA = {
-  work: { src: '', type: 'video', alt: '', label: 'clip' },
-  about: { src: '', type: 'image', alt: 'Thanush', label: 'you' },
+  work: { src: './media/work-code.jpg', type: 'image', alt: '', label: 'code' },
+  about: { src: './media/thanush.jpg', type: 'image', alt: 'Thanush', label: 'you' },
 };
 
 export const FACTS = [
