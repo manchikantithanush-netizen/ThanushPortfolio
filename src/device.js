@@ -106,24 +106,37 @@ export function useTier() {
 }
 
 /**
- * Watches the frame rate for a few seconds and calls downgradeToLite if it
- * stays low. Ignores time spent in a background tab.
+ * Typical frame rate from a list of frame times (ms). Uses the median, so a
+ * few one-off hitches (audio starting, a video decoding, fonts arriving)
+ * don't count against a device that is otherwise smooth.
  */
-export function watchFrameRate({ seconds = 4, minFps = 28 } = {}) {
+export function typicalFps(frameTimes) {
+  if (!frameTimes.length) return 60;
+  const sorted = [...frameTimes].sort((a, b) => a - b);
+  return 1000 / sorted[Math.floor(sorted.length / 2)];
+}
+
+/**
+ * Watches the frame rate for a few seconds and calls downgradeToLite if it
+ * stays low. Waits for the page to settle first, and ignores time spent in
+ * a background tab.
+ */
+export function watchFrameRate({ settle = 1.5, seconds = 4, minFps = 24 } = {}) {
   if (tier === 'lite' || new URLSearchParams(window.location.search).has('full')) return () => {};
-  let frames = 0;
+  const times = [];
   let elapsed = 0;
   let last = performance.now();
+  const begin = last + settle * 1000;
   let raf;
   const loop = (now) => {
     const dt = now - last;
     last = now;
-    if (document.visibilityState === 'visible' && dt < 1000) {
-      frames += 1;
+    if (now >= begin && document.visibilityState === 'visible' && dt < 1000) {
+      times.push(dt);
       elapsed += dt;
     }
     if (elapsed >= seconds * 1000) {
-      const fps = (frames * 1000) / elapsed;
+      const fps = typicalFps(times);
       if (fps < minFps) downgradeToLite(`low frame rate (${fps.toFixed(0)} fps)`);
       return;
     }

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useSmoothScroll } from '../context/SmoothScroll';
-import { downgradeToLite } from '../device';
+import { downgradeToLite, typicalFps } from '../device';
 import { sfx } from '../sound';
 import SoundToggle from './SoundToggle';
 
@@ -610,7 +610,7 @@ export default function Intro({ onDone }) {
       [T.split[0], () => sfx.split()],
       [T.split[1] - 0.45, () => sfx.reveal()],
     ].map(([at, play]) => ({ at, play, done: false }));
-    let probeFrames = 0;
+    const probeTimes = [];
     let probed = false;
     let wt = 0;
     let trailCarry = 0;
@@ -632,7 +632,8 @@ export default function Intro({ onDone }) {
     const frame = (now) => {
       raf = requestAnimationFrame(frame);
       const t = (now - start) / 1000;
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const rawMs = now - last;
+      const dt = Math.min(0.05, rawMs / 1000);
       last = now;
 
       for (const c of cues) {
@@ -643,14 +644,17 @@ export default function Intro({ onDone }) {
       }
 
       // Too slow to play smoothly here: switch to the simple site.
+      // Skips the first 0.4s (canvases and audio warming up) and judges
+      // by the typical frame, not the average, so one hitch doesn't count.
       if (!probed) {
-        probeFrames += 1;
-        if (t >= 1.6) {
+        if (t >= 0.4) probeTimes.push(rawMs);
+        if (t >= 2) {
           probed = true;
-          if (document.visibilityState === 'visible' && probeFrames / t < 22) {
+          const fps = typicalFps(probeTimes);
+          if (document.visibilityState === 'visible' && fps < 20) {
             cancelAnimationFrame(raf);
             sessionStorage.setItem('intro-seen', '1');
-            downgradeToLite(`intro ran at ${(probeFrames / t).toFixed(0)} fps`);
+            downgradeToLite(`intro ran at ${fps.toFixed(0)} fps`);
             return;
           }
         }

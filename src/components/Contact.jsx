@@ -56,7 +56,8 @@ export default function Contact() {
 
         <Reveal variant="clip" delay={0.1}>
           <a className="contact__email" href={`mailto:${EMAIL}`}>
-            {EMAIL}
+            {EMAIL.split('@')[0]}@<wbr />
+            {EMAIL.split('@')[1]}
           </a>
         </Reveal>
         <Reveal className="contact__actions" delay={0.2}>

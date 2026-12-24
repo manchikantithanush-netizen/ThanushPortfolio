@@ -782,6 +782,12 @@ video {
 }
 
 /* ---------- Ticker ---------- */
+/* the tilted ticker is wider than the screen; keep it from making the
+   page scroll sideways on phones and tablets */
+main {
+  overflow-x: clip;
+}
+
 .ticker {
   position: relative;
   z-index: 2;
@@ -974,7 +980,7 @@ video {
   background: var(--gold);
   color: var(--night);
   padding: 0.12em 0.3em;
-  word-break: break-all;
+  overflow-wrap: anywhere;
   transition: background 0.2s;
 }
 
@@ -1214,6 +1220,10 @@ video {
 
 .tier-lite .big-head {
   will-change: auto;
+  /* belt and braces: never leave a heading mid-animation */
+  font-stretch: 125% !important;
+  filter: none !important;
+  opacity: 1 !important;
 }
 
 .tier-lite .rays::before {
@@ -1926,9 +1936,10 @@ body::-webkit-scrollbar {
 .wall {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
+  /* each tile draws its own right and bottom rule, so a part-filled last
+     row leaves empty space instead of a solid grey block */
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
   list-style: none;
   padding: 0;
 }
@@ -2028,6 +2039,7 @@ body::-webkit-scrollbar {
   text-align: left;
   padding: 24px 24px 20px;
   cursor: pointer;
+  box-shadow: inset -1px -1px 0 var(--line);
 }
 
 .cert__issuer,

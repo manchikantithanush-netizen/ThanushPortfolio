@@ -29,7 +29,7 @@ export default function App() {
   // if not, drop to the simple version.
   useEffect(() => {
     if (!onSite) return undefined;
-    return watchFrameRate({ seconds: 4, minFps: 28 });
+    return watchFrameRate();
   }, [onSite]);
 
   useEffect(() => {
